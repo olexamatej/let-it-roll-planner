@@ -1,0 +1,3 @@
+name: Let It Roll 2026
+timezone: Europe/Prague
+notes: Lineup preloaded from the current official 2026 page. Timetable is not announced yet, so timetable.txt is intentionally empty for now.

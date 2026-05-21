@@ -10,7 +10,7 @@ This version is intentionally **TXT-driven**:
 - optionally import your Last.fm username to seed weights
 - get an automatic conflict-free route based on your weights
 
-It is designed to stay easy to deploy on **Vercel** because the app reads local files and stores preferences in **localStorage**.
+It is designed to stay easy to deploy on **Vercel** because the app reads local files, stores preferences in **localStorage**, and keeps the Last.fm API key on the server only.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ Then open:
 
 - `http://localhost:3000/`
 - `http://localhost:3000/festival/lir-2026`
-- `http://localhost:3000/festival/lir-2025-starter`
+- `http://localhost:3000/festival/lir-2025`
 
 ## TXT folder format
 
@@ -101,7 +101,7 @@ Notes:
 ## Included example data
 
 - `sources/lir-2026` → official lineup seed, no timetable yet
-- `sources/lir-2025-starter` → small starter timetable for testing the planner flow
+- `sources/lir-2025` → full parsed timetable and lineup data for route planning
 
 ## Last.fm import
 
@@ -119,6 +119,21 @@ Environment variable required:
 LASTFM_API_KEY=your_key_here
 ```
 
+## Security + Vercel deployment
+
+- Keep `LASTFM_API_KEY` in local `.env.local` only, and set the same variable in **Vercel → Project Settings → Environment Variables** for production.
+- Do **not** commit `.env` files. `.gitignore` keeps them out of git, and `.vercelignore` keeps them out of CLI uploads.
+- Festival pages are generated from `sources/**/*` at build time, so changing source files on Vercel means **redeploying**.
+- The Last.fm import route bundles `sources/**/*` for runtime, validates input, disables caching, and applies a lightweight per-instance rate limit.
+- Security headers are configured in `next.config.ts` for Vercel deployment.
+
+## Deploy to Vercel
+
+1. Push the project to GitHub/GitLab/Bitbucket or deploy it with the Vercel CLI.
+2. Import the repo into Vercel.
+3. Add `LASTFM_API_KEY` in the project environment settings.
+4. Redeploy whenever `sources/**/*` changes.
+
 ## Next useful additions
 
 - import official lineup directly from Let It Roll
@@ -129,4 +144,4 @@ LASTFM_API_KEY=your_key_here
 ## Plan
 
 The broader product plan still lives in [`plan.md`](./plan.md).
-# LIR
+

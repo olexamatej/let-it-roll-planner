@@ -1,0 +1,5 @@
+name: Let It Roll 2025
+timezone: Europe/Prague
+startDate: 2025-07-31
+endDate: 2025-08-02
+notes: Full 2025 lineup and multi-day timetable loaded from the LIR text files, so this is the best dataset for testing route planning.
