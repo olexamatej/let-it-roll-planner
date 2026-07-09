@@ -28,7 +28,21 @@ type GroupedDay = {
   sets: FestivalSet[];
 };
 
-const STAGE_ORDER = ["GENESIS", "HIVE", "CIRCLE", "BOOMBOX", "PORT", "RED BULL SAURUS"];
+const STAGE_ORDER = [
+  "GENERATOR",
+  "FACTORY",
+  "SOUND GARDEN",
+  "ARCHIVE",
+  "BASS SHELTER",
+  "PORT STAGE",
+  "SAURUS",
+  "GENESIS",
+  "HIVE",
+  "CIRCLE",
+  "BOOMBOX",
+  "PORT",
+  "RED BULL SAURUS",
+];
 const TIMELINE_SLOT_MS = 30 * 60 * 1000;
 const TIMELINE_ROW_HEIGHT = 80;
 const MIN_WEIGHT = 0;
@@ -74,14 +88,16 @@ function sortStages(left: string, right: string) {
 
 function getStageAccent(stage: string) {
   const upper = stage.toUpperCase();
-  if (upper.includes("GENESIS"))
+  if (upper.includes("GENESIS") || upper === "GENERATOR")
     return { border: "border-cyan-400", text: "text-cyan-400", bg: "bg-cyan-400/10" };
-  if (upper.includes("HIVE"))
+  if (upper === "FACTORY" || /\bHIVE\b/.test(upper))
     return { border: "border-fuchsia-400", text: "text-fuchsia-400", bg: "bg-fuchsia-400/10" };
-  if (upper.includes("CIRCLE"))
+  if (upper === "SOUND GARDEN" || upper.includes("CIRCLE"))
     return { border: "border-emerald-400", text: "text-emerald-400", bg: "bg-emerald-400/10" };
-  if (upper.includes("BOOMBOX"))
+  if (upper === "ARCHIVE" || upper.includes("BOOMBOX"))
     return { border: "border-amber-400", text: "text-amber-400", bg: "bg-amber-400/10" };
+  if (upper === "BASS SHELTER")
+    return { border: "border-lime-400", text: "text-lime-400", bg: "bg-lime-400/10" };
   if (upper.includes("PORT"))
     return { border: "border-rose-400", text: "text-rose-400", bg: "bg-rose-400/10" };
   if (upper.includes("SAURUS"))

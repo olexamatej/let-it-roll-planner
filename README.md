@@ -100,7 +100,7 @@ Notes:
 
 ## Included example data
 
-- `sources/lir-2026` → official lineup seed, no timetable yet
+- `sources/lir-2026` → official lineup seed and 2026 timetable
 - `sources/lir-2025` → full parsed timetable and lineup data for route planning
 
 ## Last.fm import
@@ -144,4 +144,3 @@ LASTFM_API_KEY=your_key_here
 ## Plan
 
 The broader product plan still lives in [`plan.md`](./plan.md).
-

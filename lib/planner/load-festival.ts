@@ -13,7 +13,6 @@ import type {
 
 const SOURCES_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "sources");
 const MINUTE_MS = 60 * 1000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
 const FESTIVAL_ID_PATTERN = /^[a-z0-9](?:[a-z0-9_-]{0,62}[a-z0-9])?$/i;
 
 function normalizeWhitespace(value: string) {
@@ -199,8 +198,18 @@ function parseLineup(content: string | null, warnings: string[]) {
 }
 
 function parsePipeTimetable(fileName: string, content: string, warnings: string[]) {
-  const sets: FestivalSet[] = [];
-  const seenIds = new Set<string>();
+  type RawPipeSet = {
+    day: string;
+    stage: string;
+    start: string;
+    end: string;
+    actName: string;
+    startAbsoluteMinutes: number;
+    endAbsoluteMinutes: number;
+  };
+
+  const rawSets: RawPipeSet[] = [];
+  const stageDayOffsets = new Map<string, { dayOffset: number; previousLocalMinutes: number }>();
 
   content.split(/\r?\n/).forEach((rawLine, index) => {
     const line = rawLine.trim();
@@ -234,20 +243,52 @@ function parsePipeTimetable(fileName: string, content: string, warnings: string[
       return;
     }
 
-    const startMs = buildTimeValue(day, start);
-    let endMs = buildTimeValue(day, end);
+    const stageDayKey = `${day}\u0000${stage}`;
+    const stageDayOffset = stageDayOffsets.get(stageDayKey) ?? {
+      dayOffset: 0,
+      previousLocalMinutes: -1,
+    };
+    const [startHours, startMinutes] = start.split(":").map(Number);
+    const [endHours, endMinutes] = end.split(":").map(Number);
+    const startLocalMinutes = startHours * 60 + startMinutes;
+    const endLocalMinutes = endHours * 60 + endMinutes;
 
-    if (endMs <= startMs) {
-      endMs += DAY_MS;
+    if (stageDayOffset.previousLocalMinutes >= 0 && startLocalMinutes < stageDayOffset.previousLocalMinutes) {
+      stageDayOffset.dayOffset += 1;
     }
 
-    const actId = slugify(actName);
-    let id = slugify(`${day}-${stage}-${start}-${actName}`);
+    stageDayOffset.previousLocalMinutes = startLocalMinutes;
+    stageDayOffsets.set(stageDayKey, stageDayOffset);
+
+    const startAbsoluteMinutes = startLocalMinutes + stageDayOffset.dayOffset * 24 * 60;
+    let endAbsoluteMinutes = endLocalMinutes + stageDayOffset.dayOffset * 24 * 60;
+
+    if (endAbsoluteMinutes <= startAbsoluteMinutes) {
+      endAbsoluteMinutes += 24 * 60;
+    }
+
+    rawSets.push({
+      day,
+      stage,
+      start,
+      end,
+      actName,
+      startAbsoluteMinutes,
+      endAbsoluteMinutes,
+    });
+  });
+
+  const sets: FestivalSet[] = [];
+  const seenIds = new Set<string>();
+
+  rawSets.forEach((rawSet) => {
+    const actId = slugify(rawSet.actName);
+    let id = slugify(`${rawSet.day}-${rawSet.stage}-${rawSet.start}-${rawSet.actName}`);
     let duplicateIndex = 1;
 
     while (seenIds.has(id)) {
       duplicateIndex += 1;
-      id = `${slugify(`${day}-${stage}-${start}-${actName}`)}-${duplicateIndex}`;
+      id = `${slugify(`${rawSet.day}-${rawSet.stage}-${rawSet.start}-${rawSet.actName}`)}-${duplicateIndex}`;
     }
 
     seenIds.add(id);
@@ -255,13 +296,13 @@ function parsePipeTimetable(fileName: string, content: string, warnings: string[
     sets.push({
       id,
       actId,
-      actName,
-      stage,
-      day,
-      start,
-      end,
-      startMs,
-      endMs,
+      actName: rawSet.actName,
+      stage: rawSet.stage,
+      day: rawSet.day,
+      start: rawSet.start,
+      end: rawSet.end,
+      startMs: buildTimeValue(rawSet.day, "00:00") + rawSet.startAbsoluteMinutes * MINUTE_MS,
+      endMs: buildTimeValue(rawSet.day, "00:00") + rawSet.endAbsoluteMinutes * MINUTE_MS,
     });
   });
 
