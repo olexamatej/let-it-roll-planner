@@ -2,20 +2,22 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center gap-6 px-6 text-center">
-      <p className="rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
-        Festival not found
-      </p>
-      <h1 className="text-4xl font-semibold tracking-tight text-white">No festival folder matched this route.</h1>
-      <p className="max-w-xl text-base leading-8 text-zinc-400">
-        Add a folder under <code>sources/</code> with <code>festival.txt</code>, <code>lineup.txt</code>, and optional <code>timetable.txt</code>, then reload.
-      </p>
-      <Link
-        href="/"
-        className="rounded-full border border-cyan-400 bg-cyan-400 px-5 py-3 text-sm font-medium text-slate-950 transition hover:brightness-110"
-      >
-        Go home
-      </Link>
+    <main className="site-shell mx-auto grid min-h-screen w-full max-w-[1480px] place-items-center px-5 sm:px-8 lg:px-12">
+      <section className="hero-grid w-full max-w-3xl border border-white/10 bg-[#11120f] p-8 sm:p-14">
+        <p className="eyebrow">404 / Off timetable</p>
+        <h1 className="mt-6 max-w-2xl text-4xl font-black leading-[0.95] tracking-[-0.055em] text-white sm:text-6xl">
+          This stage doesn’t exist<span className="text-lime-300">.</span>
+        </h1>
+        <p className="mt-6 max-w-xl text-sm leading-7 text-zinc-500 sm:text-base">
+          The festival edition you tried to open isn’t in the planner.
+        </p>
+        <Link
+          href="/"
+          className="mt-9 inline-flex bg-lime-300 px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-black transition hover:bg-white"
+        >
+          Back to LIR 2026
+        </Link>
+      </section>
     </main>
   );
 }

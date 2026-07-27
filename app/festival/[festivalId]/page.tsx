@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { FestivalPlanner } from "@/components/festival-planner";
 import { listFestivalSummaries, loadFestival } from "@/lib/planner/load-festival";
 
-const PREFERRED_ORDER = ["lir-2025", "lir-2026"];
+const PREFERRED_ORDER = ["lir-2026", "lir-2025"];
 
 export const dynamicParams = false;
 
@@ -54,6 +54,11 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function FestivalPage({ params }: PageProps) {
   const { festivalId } = await params;
+
+  if (festivalId === "lir-2026") {
+    redirect("/");
+  }
+
   const [festival, summaries] = await Promise.all([loadFestival(festivalId), listFestivalSummaries()]);
 
   if (!festival) {
@@ -63,40 +68,50 @@ export default async function FestivalPage({ params }: PageProps) {
   const festivals = sortFestivals(summaries);
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-8 sm:px-10 lg:px-12">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
+    <main className="site-shell mx-auto flex min-h-screen w-full max-w-[1480px] flex-col px-5 pb-12 sm:px-8 lg:px-12">
+      <header className="flex min-h-20 flex-col justify-center gap-3 border-b border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-zinc-300 transition hover:border-white/20 hover:bg-white/10"
+            className="grid h-9 w-9 place-items-center bg-lime-300 text-[11px] font-black tracking-[-0.08em] text-black transition hover:rotate-3"
+            aria-label="LIR Planner home"
           >
-            ← LIR home
+            LIR
           </Link>
-          <span className="text-sm text-zinc-500">Choose your year:</span>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white">Set planner</p>
+            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-600">
+              Choose your edition
+            </p>
+          </div>
         </div>
 
-        <nav className="flex flex-wrap gap-3">
+        <nav className="flex gap-1 border border-white/10 bg-white/[0.025] p-1">
           {festivals.map((item) => {
             const active = item.id === festival.meta.id;
+            const year = item.name.match(/20\d{2}/)?.[0] ?? item.name;
 
             return (
               <Link
                 key={item.id}
-                href={`/festival/${item.id}`}
-                className={`rounded-full border px-4 py-2 text-sm transition ${
+                href={item.id === "lir-2026" ? "/" : `/festival/${item.id}`}
+                aria-current={active ? "page" : undefined}
+                className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition ${
                   active
-                    ? "border-cyan-400 bg-cyan-400 text-slate-950"
-                    : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:bg-white/10"
+                    ? "bg-lime-300 text-black"
+                    : "text-zinc-500 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                {item.name}
+                {year}
               </Link>
             );
           })}
         </nav>
-      </div>
+      </header>
 
-      <FestivalPlanner key={festival.meta.id} festival={festival} />
+      <div className="pt-7 sm:pt-10">
+        <FestivalPlanner key={festival.meta.id} festival={festival} />
+      </div>
     </main>
   );
 }
